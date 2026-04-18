@@ -9,10 +9,6 @@ server:
       force: true
       enabled: true
 
-dashscope:
-  api-key: ${DASHSCOPE_API_KEY}
-  model-name: qwen-plus
-
 # 日志配置
 logging:
   level:
