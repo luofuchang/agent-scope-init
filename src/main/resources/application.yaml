@@ -1,3 +1,20 @@
 spring:
   application:
     name: agent-scope-init
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+      enabled: true
+
+dashscope:
+  api-key: ${DASHSCOPE_API_KEY}
+  model-name: qwen-plus
+
+# 日志配置
+logging:
+  level:
+    io.agentscope: INFO
+    io.agentscope.examples: DEBUG
