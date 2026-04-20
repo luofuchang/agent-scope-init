@@ -7,6 +7,7 @@ import com.google.common.cache.CacheBuilder;
 import io.agentscope.core.ReActAgent;
 import io.agentscope.core.model.DashScopeChatModel;
 import io.agentscope.core.model.OllamaChatModel;
+import io.agentscope.core.model.OpenAIChatModel;
 import io.agentscope.core.session.InMemorySession;
 import io.agentscope.core.state.SimpleSessionKey;
 import io.agentscope.core.tool.Toolkit;
@@ -26,6 +27,7 @@ public class AgentServiceFactory {
 
     private final OllamaChatModel ollamaChatModel;
     private final DashScopeChatModel dashScopeChatModel;
+    private final OpenAIChatModel openAIChatModel;
     private final Toolkit toolkit;
     private final InMemorySession sharedSession = new InMemorySession();
     private final DangerousToolConfirmHook dangerousToolConfirmHook = new DangerousToolConfirmHook(List.of("get_random_value"));
@@ -60,7 +62,7 @@ public class AgentServiceFactory {
         ReActAgent agent = ReActAgent.builder()
                 .name("MyReActAgent-" + sessionId)
                 .sysPrompt("use Chinese simplified to answer")
-                .model(dashScopeChatModel)
+                .model(openAIChatModel)
                 .toolkit(toolkit)
                 .hook(dangerousToolConfirmHook)
                 .build();

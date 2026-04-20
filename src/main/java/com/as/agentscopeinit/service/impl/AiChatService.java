@@ -103,6 +103,13 @@ public class AiChatService {
                     yield Flux.fromIterable(events);
                 }
 
+
+//                List<ThinkingBlock> thinkingBlocks = event.getMessage().getContentBlocks(ThinkingBlock.class);
+//                if(!thinkingBlocks.isEmpty()){
+//                    thinkingBlocks.stream().map(block -> Flux.just(ChatEvent.text(block.getThinking(), true)));
+//                }
+
+
                 if (event.isLast()) yield Flux.empty();
                 String text = event.getMessage().getTextContent();
                 if (text == null || text.isBlank()) yield Flux.empty();
@@ -129,6 +136,8 @@ public class AiChatService {
 
                 yield Flux.fromIterable(events);
             }
+
+
             default -> Flux.empty();
         };
     }
