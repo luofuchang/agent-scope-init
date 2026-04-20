@@ -1,11 +1,13 @@
 package com.as.agentscopeinit.config;
 
+import com.as.agentscopeinit.tools.BuiltinTools;
 import io.agentscope.core.formatter.dashscope.DashScopeChatFormatter;
 import io.agentscope.core.formatter.ollama.OllamaChatFormatter;
 import io.agentscope.core.model.DashScopeChatModel;
 import io.agentscope.core.model.OllamaChatModel;
 import io.agentscope.core.model.ollama.OllamaOptions;
 import io.agentscope.core.model.ollama.ThinkOption;
+import io.agentscope.core.tool.Toolkit;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -35,4 +37,12 @@ public class ChatModelConfig {
                 .formatter(new DashScopeChatFormatter())
                 .build();
     }
+
+    @Bean
+    public Toolkit toolkit(){
+        Toolkit toolkit = new Toolkit();
+        toolkit.registerTool(new BuiltinTools());
+        return toolkit;
+    }
+
 }
