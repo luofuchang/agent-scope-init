@@ -135,6 +135,14 @@ public class ChatEvent {
         return event;
     }
 
+    public static ChatEvent thinking(String thinking, boolean incremental) {
+        ChatEvent event = new ChatEvent();
+        event.type = "THINKING";
+        event.content = thinking;
+        event.incremental = incremental;
+        return event;
+    }
+
     // Getters and setters
 
     public String getType() {

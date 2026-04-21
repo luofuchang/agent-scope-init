@@ -43,9 +43,9 @@ public class ChatModelConfig {
     @Bean
     public OpenAIChatModel openAIChatModel(){
         return OpenAIChatModel.builder()
-                .baseUrl(System.getProperty("NVIDIA_BASE_URL"))
-                .apiKey(System.getProperty("NVIDIA_API_KEY"))
-                .modelName(System.getProperty("NVIDIA_MODEL_NAME"))
+                .baseUrl(System.getProperty("HK_BASE_URL"))
+                .apiKey(System.getProperty("HK_API_KEY"))
+                .modelName(System.getProperty("HK_MODEL_NAME"))
                 .stream(true)
                 .build();
     }

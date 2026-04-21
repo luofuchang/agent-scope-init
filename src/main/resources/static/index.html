@@ -7,7 +7,7 @@
   ~
   ~     http://www.apache.org/licenses/LICENSE-2.0
   ~
-  ~ Unless required by applicable law or agreed to in writing, software
+  ~ Unless required by applicable law or agreed to in writing,  software
   ~ distributed under the License is distributed on an "AS IS" BASIS,
   ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
   ~ See the License for the specific language governing permissions and
@@ -19,53 +19,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HITL Chat</title>
+    <title>Claude Style HITL Agent</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <div class="container">
-        <header class="header">
-            <div class="header-content">
-                <div class="header-title">
-                    <h1>HITL Chat</h1>
-                    <p data-i18n="subtitle">Human-in-the-Loop Agent Demo</p>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo">
+                    <span class="logo-icon">🟦</span>
+                    <span class="logo-text">HITL Assistant</span>
                 </div>
+            </div>
+            <div class="header-right">
                 <div class="lang-switch">
                     <button id="lang-en" class="lang-btn active">EN</button>
                     <button id="lang-zh" class="lang-btn">中文</button>
                 </div>
+                <button id="sidebar-toggle" class="toggle-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
             </div>
         </header>
 
         <div class="main-content">
-            <aside class="sidebar">
-                <section class="panel">
-                    <h2 data-i18n="mcpServers">MCP Servers</h2>
-                    <div id="mcp-list" class="mcp-list"></div>
-                    <button id="add-mcp-btn" class="btn btn-primary" data-i18n="addMcpServer">+ Add MCP Server</button>
-                </section>
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-content">
+                    <div class="section">
+                        <h3 data-i18n="mcpServers">MCP Servers</h3>
+                        <div id="mcp-list" class="mcp-list"></div>
+                        <button id="add-mcp-btn" class="btn btn-primary" data-i18n="addMcpServer">Add MCP Server</button>
+                    </div>
 
-                <section class="panel">
-                    <h2 data-i18n="availableTools">Available Tools</h2>
-                    <div id="tools-list" class="tools-list"></div>
-                </section>
+                    <div class="section">
+                        <h3 data-i18n="availableTools">Available Tools</h3>
+                        <div class="search-box">
+                            <input type="text" id="tools-search" class="search-input" data-i18n-placeholder="searchTools" placeholder="Search tools...">
+                        </div>
+                        <div id="tools-list" class="tools-list"></div>
+                    </div>
 
-                <section class="panel">
-                    <h2 data-i18n="dangerousTools">Dangerous Tools</h2>
-                    <p class="hint" data-i18n="dangerousToolsHint">Check tools that require confirmation</p>
-                    <div id="dangerous-tools-list" class="dangerous-tools-list"></div>
-                    <button id="save-dangerous-tools-btn" class="btn btn-secondary" data-i18n="save">Save</button>
-                </section>
+                    <div class="section">
+                        <h3 data-i18n="dangerousTools">Dangerous Tools</h3>
+                        <p class="section-description" data-i18n="dangerousToolsHint">Check tools that require confirmation</p>
+                        <div class="search-box">
+                            <input type="text" id="dangerous-tools-search" class="search-input" data-i18n-placeholder="searchDangerousTools" placeholder="Search dangerous tools...">
+                        </div>
+                        <div id="dangerous-tools-list" class="dangerous-tools-list"></div>
+                        <button id="save-dangerous-tools-btn" class="btn btn-secondary" data-i18n="save">Save</button>
+                    </div>
+                </div>
             </aside>
 
             <main class="chat-area">
-                <div id="chat-messages" class="chat-messages"></div>
+                <div id="chat-messages" class="messages-container"></div>
 
                 <div class="input-area">
-                    <textarea id="message-input" data-i18n-placeholder="inputPlaceholder" placeholder="Type a message..." rows="2"></textarea>
-                    <div class="input-buttons">
-                        <button id="send-btn" class="btn btn-primary" data-i18n="send">Send</button>
-                        <button id="stop-btn" class="btn btn-warning hidden" data-i18n="stop">Stop</button>
+                    <div class="input-wrapper">
+                        <textarea id="message-input" class="message-input" data-i18n-placeholder="inputPlaceholder" placeholder="Type a message..." rows="1"></textarea>
+                        <div class="input-actions">
+                            <button id="stop-btn" class="btn btn-secondary hidden" data-i18n="stop">Stop</button>
+                            <button id="send-btn" class="btn btn-primary" data-i18n="send">Send</button>
+                        </div>
                     </div>
                 </div>
             </main>
@@ -73,8 +93,11 @@
 
         <div id="mcp-modal" class="modal hidden">
             <div class="modal-content">
-                <h3 data-i18n="addMcpServerTitle">Add MCP Server</h3>
-                <form id="mcp-form">
+                <div class="modal-header">
+                    <h3 data-i18n="addMcpServerTitle">Add MCP Server</h3>
+                    <button id="cancel-mcp-btn" class="close-btn">×</button>
+                </div>
+                <form id="mcp-form" class="modal-form">
                     <div class="form-group">
                         <label for="mcp-name" data-i18n="name">Name</label>
                         <input type="text" id="mcp-name" data-i18n-placeholder="mcpNamePlaceholder" placeholder="e.g. filesystem" required>
@@ -93,7 +116,7 @@
                             <input type="text" id="mcp-command" data-i18n-placeholder="commandPlaceholder" placeholder="e.g. npx">
                         </div>
                         <div class="form-group">
-                            <label for="mcp-args" data-i18n="args">Arguments (comma separated)</label>
+                            <label for="mcp-args" data-i18n="args">Arguments</label>
                             <input type="text" id="mcp-args" data-i18n-placeholder="argsPlaceholder" placeholder="e.g. -y,@modelcontextprotocol/server-filesystem,/tmp">
                         </div>
                     </div>
@@ -107,9 +130,9 @@
                             <textarea id="mcp-headers" placeholder='{"Authorization": "Bearer token"}'></textarea>
                         </div>
                     </div>
-                    <div class="modal-actions">
+                    <div class="form-actions">
+                        <button type="button" id="cancel-mcp-form-btn" class="btn btn-secondary" data-i18n="cancel">Cancel</button>
                         <button type="submit" class="btn btn-primary" data-i18n="add">Add</button>
-                        <button type="button" id="cancel-mcp-btn" class="btn btn-secondary" data-i18n="cancel">Cancel</button>
                     </div>
                 </form>
             </div>
