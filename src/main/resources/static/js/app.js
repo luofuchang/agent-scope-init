@@ -131,6 +131,7 @@ const state = {
     sessionId: 'session_' + Date.now(),
     isProcessing: false,
     currentAssistantMessage: null,
+    currentAssistantMessageRaw: '',
     dangerousTools: new Set(),
     availableTools: new Set(),
     pendingToolCalls: null,
@@ -175,6 +176,85 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = String(text);
     return div.innerHTML;
+}
+
+function parseMarkdown(text) {
+    if (!text) return '';
+    
+    let html = text;
+    
+    html = html.replace(/&/g, '&amp;');
+    html = html.replace(/</g, '&lt;');
+    html = html.replace(/>/g, '&gt;');
+    
+    const codeBlocks = [];
+    html = html.replace(/```(\w*)\n([\s\S]*?)```/g, function(match, lang, code) {
+        const idx = codeBlocks.length;
+        const langClass = lang ? ` class="language-${lang}"` : '';
+        codeBlocks.push(`<pre><code${langClass}>${code.trim()}</code></pre>`);
+        return `%%CODEBLOCK_${idx}%%`;
+    });
+    
+    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+    
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/__(.+?)__/g, '<strong>$1</strong>');
+    
+    html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    html = html.replace(/_(.+?)_/g, '<em>$1</em>');
+    
+    html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+    html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+    html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+    
+    const lines = html.split('\n');
+    const processedLines = [];
+    let inUl = false;
+    
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const isListItem = /^\s*[\*\-] (.+)$/.test(line) || /^\s*\d+\. (.+)$/.test(line);
+        
+        if (isListItem) {
+            const content = line.replace(/^\s*[\*\-] /, '').replace(/^\s*\d+\. /, '');
+            if (!inUl) {
+                processedLines.push('<ul>');
+                inUl = true;
+            }
+            processedLines.push(`<li>${content}</li>`);
+        } else {
+            if (inUl) {
+                processedLines.push('</ul>');
+                inUl = false;
+            }
+            processedLines.push(line);
+        }
+    }
+    if (inUl) {
+        processedLines.push('</ul>');
+    }
+    
+    html = processedLines.join('\n');
+    
+    html = html.replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    
+    const paragraphs = html.split(/\n\n+/);
+    html = paragraphs.map(p => {
+        p = p.trim();
+        if (!p || p.startsWith('<h') || p.startsWith('<ul') || p.startsWith('<pre') || p.startsWith('%%CODEBLOCK')) {
+            return p;
+        }
+        const inner = p.replace(/\n/g, '<br>');
+        return `<p>${inner}</p>`;
+    }).join('\n');
+    
+    codeBlocks.forEach((block, idx) => {
+        html = html.replace(`%%CODEBLOCK_${idx}%%`, block);
+    });
+    
+    html = html.replace(/<p><\/p>/g, '');
+    
+    return html;
 }
 
 function scrollToBottom() {
@@ -239,6 +319,7 @@ const ChatManager = {
         this.addMessage('user', message);
         UIManager.setProcessing(true);
         state.currentAssistantMessage = null;
+        state.currentAssistantMessageRaw = '';
 
         state.currentAbortController = new AbortController();
 
@@ -366,14 +447,16 @@ const ChatManager = {
     addMessage(role, content) {
         const div = document.createElement('div');
         div.className = `message ${role}`;
+        const isUser = role === 'user';
         div.innerHTML = `
-            <div class="message-label">${role === 'user' ? t('you') : t('assistant')}</div>
-            <div class="message-content">${escapeHtml(content)}</div>
+            <div class="message-label">${isUser ? t('you') : t('assistant')}</div>
+            <div class="message-content">${isUser ? escapeHtml(content) : parseMarkdown(content)}</div>
         `;
         elements.chatMessages.appendChild(div);
         scrollToBottom();
         if (role === 'assistant') {
             state.currentAssistantMessage = div.querySelector('.message-content');
+            state.currentAssistantMessageRaw = content;
         }
     },
 
@@ -381,13 +464,15 @@ const ChatManager = {
         if (!state.currentAssistantMessage) {
             this.addMessage('assistant', content);
         } else {
-            state.currentAssistantMessage.textContent += content;
+            state.currentAssistantMessageRaw += content;
+            state.currentAssistantMessage.innerHTML = parseMarkdown(state.currentAssistantMessageRaw);
             scrollToBottom();
         }
     },
 
     finalizeAssistantMessage() {
         state.currentAssistantMessage = null;
+        state.currentAssistantMessageRaw = '';
         state.currentThinkingBlock = null;
     },
 
